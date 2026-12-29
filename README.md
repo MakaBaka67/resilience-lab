@@ -86,6 +86,8 @@ Built-in scenario, observation, recorded exercise or labeled cases
 
 Pick a task from the [open issues](https://github.com/yash12991/resilience-lab/issues), read [CONTRIBUTING.md](CONTRIBUTING.md), and follow the [code of conduct](CODE_OF_CONDUCT.md). The [roadmap](docs/ROADMAP.md) distinguishes future ideas from what works today.
 
+If you find Resilience Lab useful, consider starring the repository to help others discover it.
+
 ## Safety
 
 The current CLI processes provided observations locally and does not connect to infrastructure. Use synthetic or appropriately sanitized data; do not commit private incident records or secrets. Future integrations must default to simulation and require explicit authorization, isolated targets, least-privilege access and stop controls before disruptive operations. See [SECURITY.md](SECURITY.md).
