@@ -1,0 +1,17 @@
+{
+  "name": "CPU recovery exercise",
+  "samples": [
+    {
+      "timestamp": "2026-01-01T10:00:00Z",
+      "observation": {"service": "checkout", "restart_count": 0, "cpu_percent": 35, "memory_percent": 40}
+    },
+    {
+      "timestamp": "2026-01-01T10:01:00Z",
+      "observation": {"service": "checkout", "restart_count": 0, "cpu_percent": 95, "memory_percent": 40}
+    },
+    {
+      "timestamp": "2026-01-01T10:05:00Z",
+      "observation": {"service": "checkout", "restart_count": 0, "cpu_percent": 40, "memory_percent": 42}
+    }
+  ]
+}

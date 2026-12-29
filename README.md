@@ -2,7 +2,7 @@
 
 A local-first open-source lab for exploring service failures and practicing evidence-based incident investigation. It turns synthetic observations into explainable reports without touching infrastructure.
 
-> **Early-stage project:** the CLI currently analyzes a single observation using illustrative rules. Kubernetes fault injection, real telemetry, AI diagnosis, dashboards and remediation are **not implemented**. This is an educational project, not a production incident-response tool.
+> **Early-stage project:** the CLI analyzes individual observations or recorded exercises using illustrative rules. Kubernetes fault injection, real telemetry, AI diagnosis, dashboards and remediation are **not implemented**. This is an educational project, not a production incident-response tool.
 
 ## Problem and objectives
 
@@ -17,6 +17,7 @@ git clone https://github.com/yash12991/resilience-lab.git
 cd resilience-lab
 python3 -m resilience_lab.cli --scenario high-cpu
 python3 -m resilience_lab.cli --file examples/high-cpu.json
+python3 -m resilience_lab.cli --exercise examples/recovery-exercise.json
 python3 -m unittest discover -s tests -v
 ```
 
@@ -43,14 +44,22 @@ Built-in scenarios: `healthy`, `process-restarts`, `high-cpu`, and `high-memory`
 
 The report also includes the input observation, `mode`, `scenario` and an empty `actions_executed` list. A file-based report uses a null scenario. Recommendations are advisory only; no actions are executed. Rules prioritize memory, then restarts, then CPU. These thresholds are illustrative, not validated root-cause analysis.
 
+### Recorded exercises
+
+The exercise command analyzes an ordered sequence of synthetic observations for one service. See [the example](examples/recovery-exercise.json): it starts healthy, observes high CPU, and ends healthy. Each sample needs an ISO 8601 timestamp with a timezone and a valid observation; timestamps must be strictly increasing. An exercise accepts 1 to 1,000 samples.
+
+The report provides a diagnosis for each sample and one outcome: `no_anomaly` when no sample triggers a rule, `unresolved` when the last sample triggers one, or `recovered` when a prior sample triggered a rule and the last does not. These outcomes describe only the submitted samples. They do not prove sustained recovery, identify the cause, or imply that remediation occurred.
+
 ## How it works
 
 ```text
-Built-in scenario or JSON file
+Built-in scenario, observation or recorded exercise
              |
-     Validate observation
+       Validate input
              |
-    Apply deterministic rules
+ Diagnose each observation
+             |
+  Summarize observed outcome
              |
       JSON advisory report
 ```
