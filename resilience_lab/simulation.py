@@ -41,9 +41,33 @@ def diagnose(observation: Observation) -> Diagnosis:
 def run_scenario(name: str) -> dict[str, Any]:
     """Return an incident report from a named synthetic observation."""
     observation = SCENARIOS[name]
+    return build_report(observation, name)
+
+
+def observation_from_dict(data: object) -> Observation:
+    """Validate untrusted JSON before constructing an observation."""
+    if not isinstance(data, dict):
+        raise ValueError("observation must be a JSON object")
+    fields = {"service", "restart_count", "cpu_percent", "memory_percent"}
+    if set(data) != fields:
+        raise ValueError("expected exactly: service, restart_count, cpu_percent, memory_percent")
+    service = data["service"]
+    if not isinstance(service, str) or not service.strip() or len(service) > 100:
+        raise ValueError("service must be a non-empty string of at most 100 characters")
+    for field in ("restart_count", "cpu_percent", "memory_percent"):
+        value = data[field]
+        if type(value) is not int or value < 0:
+            raise ValueError(f"{field} must be a non-negative integer")
+        if field != "restart_count" and value > 100:
+            raise ValueError(f"{field} must not exceed 100")
+    return Observation(service, data["restart_count"], data["cpu_percent"], data["memory_percent"])
+
+
+def build_report(observation: Observation, scenario: str | None = None) -> dict[str, Any]:
+    """Produce an advisory report; no action is taken."""
     return {
         "mode": "simulation",
-        "scenario": name,
+        "scenario": scenario,
         "observation": asdict(observation),
         "diagnosis": asdict(diagnose(observation)),
         "actions_executed": [],

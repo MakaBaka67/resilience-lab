@@ -1,0 +1,6 @@
+{
+  "service": "checkout",
+  "restart_count": 0,
+  "cpu_percent": 95,
+  "memory_percent": 40
+}
