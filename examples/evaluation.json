@@ -1,0 +1,42 @@
+[
+  {
+    "id": "below-both",
+    "observation": {"service": "checkout", "restart_count": 0, "cpu_percent": 89, "memory_percent": 89},
+    "expected_hypothesis": "no anomaly detected"
+  },
+  {
+    "id": "cpu-at-threshold",
+    "observation": {"service": "checkout", "restart_count": 0, "cpu_percent": 90, "memory_percent": 40},
+    "expected_hypothesis": "high CPU usage"
+  },
+  {
+    "id": "memory-at-threshold",
+    "observation": {"service": "checkout", "restart_count": 0, "cpu_percent": 89, "memory_percent": 90},
+    "expected_hypothesis": "high memory usage"
+  },
+  {
+    "id": "first-restart",
+    "observation": {"service": "checkout", "restart_count": 1, "cpu_percent": 89, "memory_percent": 89},
+    "expected_hypothesis": "process restart detected"
+  },
+  {
+    "id": "restart-over-cpu",
+    "observation": {"service": "checkout", "restart_count": 1, "cpu_percent": 90, "memory_percent": 89},
+    "expected_hypothesis": "process restart detected"
+  },
+  {
+    "id": "memory-over-cpu",
+    "observation": {"service": "checkout", "restart_count": 0, "cpu_percent": 90, "memory_percent": 90},
+    "expected_hypothesis": "high memory usage"
+  },
+  {
+    "id": "memory-over-restart",
+    "observation": {"service": "checkout", "restart_count": 1, "cpu_percent": 89, "memory_percent": 90},
+    "expected_hypothesis": "high memory usage"
+  },
+  {
+    "id": "all-signals",
+    "observation": {"service": "checkout", "restart_count": 1, "cpu_percent": 90, "memory_percent": 90},
+    "expected_hypothesis": "high memory usage"
+  }
+]

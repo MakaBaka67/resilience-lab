@@ -2,7 +2,7 @@
 
 A local-first open-source lab for exploring service failures and practicing evidence-based incident investigation. It turns synthetic observations into explainable reports without touching infrastructure.
 
-> **Early-stage project:** the CLI analyzes individual observations or recorded exercises using illustrative rules. Kubernetes fault injection, real telemetry, AI diagnosis, dashboards and remediation are **not implemented**. This is an educational project, not a production incident-response tool.
+> **Early-stage project:** the CLI analyzes individual observations and recorded exercises, and evaluates its rules on labeled cases. Kubernetes fault injection, real telemetry, AI diagnosis, dashboards and remediation are **not implemented**. This is an educational project, not a production incident-response tool.
 
 ## Problem and objectives
 
@@ -50,18 +50,34 @@ The exercise command analyzes an ordered sequence of synthetic observations for 
 
 The report provides a diagnosis for each sample and one outcome: `no_anomaly` when no sample triggers a rule, `unresolved` when the last sample triggers one, or `recovered` when a prior sample triggered a rule and the last does not. These outcomes describe only the submitted samples. They do not prove sustained recovery, identify the cause, or imply that remediation occurred.
 
+### Evaluate the diagnosis rules
+
+Run the [eight synthetic cases](examples/evaluation.json) offline to check threshold values and which rule wins when signals overlap.
+
+```sh
+python3 -m resilience_lab.cli --evaluate examples/evaluation.json
+```
+
+```json
+{"total": 8, "correct": 8, "incorrect": 0, "mismatches": []}
+```
+
+Supply a JSON array. Each case needs a unique, non-empty string `id`, an `observation` in the format above and an `expected_hypothesis` of `no anomaly detected`, `high CPU usage`, `process restart detected` or `high memory usage`. Only the hypothesis is compared. Each mismatch includes the case ID and both hypotheses.
+
+An empty array returns zero counts. An invalid case stops the run with its one-based position and no partial score. The counts measure agreement on the supplied fixture only. They cannot establish real-world accuracy or recovery performance.
+
 ## How it works
 
 ```text
-Built-in scenario, observation or recorded exercise
+Built-in scenario, observation, recorded exercise or labeled cases
              |
        Validate input
              |
  Diagnose each observation
              |
-  Summarize observed outcome
+  Summarize outcome or compare hypotheses
              |
-      JSON advisory report
+        JSON report
 ```
 
 **Tech stack:** Python 3.10+, Python standard library and GitHub Actions. Planned integrations will be proposed and reviewed separately.
