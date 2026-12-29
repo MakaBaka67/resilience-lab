@@ -1,5 +1,7 @@
 # Resilience Lab
 
+![Resilience Lab logo](assets/resilience-lab-logo.png)
+
 A local-first open-source lab for exploring service failures and practicing evidence-based incident investigation. It turns synthetic observations into explainable reports without touching infrastructure.
 
 > **Early-stage project:** the CLI analyzes individual observations and recorded exercises, and evaluates its rules on labeled cases. Kubernetes fault injection, real telemetry, AI diagnosis, dashboards and remediation are **not implemented**. This is an educational project, not a production incident-response tool.
