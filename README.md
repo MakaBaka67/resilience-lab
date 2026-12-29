@@ -1,38 +1,70 @@
 # Resilience Lab
 
-A local-first, open-source lab for practicing incident investigation and exploring how services respond to failures. Start with safe simulated observations; help build toward reproducible experiments and evidence-based diagnosis.
+A local-first open-source lab for exploring service failures and practicing evidence-based incident investigation. It turns synthetic observations into explainable reports without touching infrastructure.
 
-> **Project status: early foundation.** The current version is a small deterministic simulator. It does not connect to Kubernetes, inject faults, use AI, monitor live systems, or execute remediation. It is not production-ready.
+> **Early-stage project:** the CLI currently analyzes a single observation using illustrative rules. Kubernetes fault injection, real telemetry, AI diagnosis, dashboards and remediation are **not implemented**. This is an educational project, not a production incident-response tool.
 
-## Why this project?
+## Problem and objectives
 
-Investigating distributed systems is hard: a symptom is not necessarily a root cause, and a successful command does not guarantee recovery. Resilience Lab aims to make that investigation repeatable, explainable, and approachable for contributors.
+Distributed systems produce overlapping signals, making incidents hard to investigate and compare. Resilience Lab aims to make failure exercises reproducible, diagnoses explainable, and contributions approachable. Its long-term goal is to evaluate deterministic and AI-assisted approaches using labeled evidence, while keeping disruptive actions explicitly isolated and controlled.
 
-## Try it locally
+## Quick start
 
-Requires Python 3.10 or newer; the simulator and tests use only the standard library. From the repository root:
+Requires Python 3.10 or newer. The CLI and tests use only the Python standard library; no cluster, cloud account, API key, or package installation is required.
 
 ```sh
-python3 -m resilience_lab.cli high-cpu
+git clone https://github.com/yash12991/resilience-lab.git
+cd resilience-lab
+python3 -m resilience_lab.cli --scenario high-cpu
+python3 -m resilience_lab.cli --file examples/high-cpu.json
 python3 -m unittest discover -s tests -v
 ```
 
-Available scenarios: `healthy`, `process-restarts`, `high-cpu`, and `high-memory`. The command outputs JSON containing synthetic observations, a rule-based hypothesis and a recommendation. No recommendation is executed. The thresholds are illustrative, not operational guidance or validated root-cause analysis.
+Built-in scenarios: `healthy`, `process-restarts`, `high-cpu`, and `high-memory`. The file input accepts one JSON object with exactly these fields:
 
-## Where we want to go
+```json
+{
+  "service": "checkout",
+  "restart_count": 0,
+  "cpu_percent": 95,
+  "memory_percent": 40
+}
+```
 
-- Structured, versioned incident and experiment records and reproducible replay.
-- More scenarios, explicit failure labels, baseline comparisons and evaluation tools.
-- An optional local Kubernetes sandbox and observability integrations behind explicit safety boundaries.
-- An optional AI-assisted investigation interface that cites evidence and is evaluated against deterministic baselines. AI must not execute infrastructure actions.
-- A contributor-friendly dashboard and clear incident timelines.
+`service` must be a non-empty string of at most 100 characters. Counts are non-negative integers; percentages are integers between 0 and 100. The output is JSON. For the example above, the diagnosis includes:
 
-These are ideas for future contributions, not completed features. See [the roadmap](docs/ROADMAP.md) and [contribution guide](CONTRIBUTING.md).
+```json
+{
+  "hypothesis": "high CPU usage",
+  "evidence": ["CPU at or above 90%"],
+  "recommended_action": "investigate CPU usage"
+}
+```
+
+The report also includes the input observation, `mode`, `scenario` and an empty `actions_executed` list. A file-based report uses a null scenario. Recommendations are advisory only; no actions are executed. Rules prioritize memory, then restarts, then CPU. These thresholds are illustrative, not validated root-cause analysis.
+
+## How it works
+
+```text
+Built-in scenario or JSON file
+             |
+     Validate observation
+             |
+    Apply deterministic rules
+             |
+      JSON advisory report
+```
+
+**Tech stack:** Python 3.10+, Python standard library and GitHub Actions. Planned integrations will be proposed and reviewed separately.
+
+## Contribute
+
+Pick a task from the [open issues](https://github.com/yash12991/resilience-lab/issues), read [CONTRIBUTING.md](CONTRIBUTING.md), and follow the [code of conduct](CODE_OF_CONDUCT.md). The [roadmap](docs/ROADMAP.md) distinguishes future ideas from what works today.
 
 ## Safety
 
-Today all data is synthetic and no infrastructure is touched. Future integrations must default to simulation and require explicit authorization, isolation, scoped permissions, and a documented stop mechanism before any disruptive operation. Never run an experiment against a system without its owner's permission. See [security](SECURITY.md).
+The current CLI processes provided observations locally and does not connect to infrastructure. Use synthetic or appropriately sanitized data; do not commit private incident records or secrets. Future integrations must default to simulation and require explicit authorization, isolated targets, least-privilege access and stop controls before disruptive operations. See [SECURITY.md](SECURITY.md).
 
-## Contributing and license
+## License
 
-Contributions are welcome: start with [CONTRIBUTING.md](CONTRIBUTING.md). This independently written project is licensed under the [MIT License](LICENSE).
+[MIT](LICENSE).
