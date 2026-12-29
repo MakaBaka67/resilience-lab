@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from resilience_lab.evaluation import evaluate
 from resilience_lab.exercise import analyze_exercise
 from resilience_lab.simulation import SCENARIOS, build_report, observation_from_dict, run_scenario
 
@@ -13,13 +14,19 @@ def main() -> None:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--file", type=Path, help="path to a JSON observation")
     group.add_argument("--exercise", type=Path, help="path to an ordered JSON exercise")
+    group.add_argument("--evaluate", type=Path, help="path to a JSON array of labeled synthetic cases")
     group.add_argument("--scenario", choices=sorted(SCENARIOS), help="synthetic scenario to inspect")
     args = parser.parse_args()
-    path = args.file or args.exercise
+    path = args.file or args.exercise or args.evaluate
     if path:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-            report = analyze_exercise(data) if args.exercise else build_report(observation_from_dict(data))
+            if args.evaluate:
+                report = evaluate(data)
+            elif args.exercise:
+                report = analyze_exercise(data)
+            else:
+                report = build_report(observation_from_dict(data))
         except (OSError, UnicodeError, ValueError) as error:
             parser.exit(2, f"error: {error}\n")
     else:
